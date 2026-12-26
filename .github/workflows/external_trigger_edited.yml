@@ -13,6 +13,11 @@ on:
         type: string
         required: true
         default: 4.0.0.0
+      branch:
+        description: "Radarr branch of the release: master is tagged latest, another one by its name"
+        type: string
+        required: false
+        default: master
 
 jobs:
   docker:
@@ -66,11 +71,12 @@ jobs:
           file: ./Dockerfile.aarch64edited
           platforms: linux/amd64
           tags: |
-            ghcr.io/kamdzy/radarr:latest
+            ghcr.io/kamdzy/radarr:${{ inputs.branch == 'master' && 'latest' || inputs.branch }}
             ghcr.io/kamdzy/radarr:v${{ inputs.version }}
           build-args: |
             VERSION=2.1
             RADARR_VERSION=${{ inputs.version }}
+            RADARR_BRANCH=${{ inputs.branch }}
             BUILD_DATE=${{ steps.date.outputs.BUILD_DATE }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
